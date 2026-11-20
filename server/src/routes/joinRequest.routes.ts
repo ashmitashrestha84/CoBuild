@@ -8,13 +8,16 @@ import { validate } from "../middleware/validator.middleware";
 import { createJoinRequestSchema } from "../validators/joinRequest.validator";
 
 const router = express.Router();
+
+// Create join request
 router.post(
-  "/join-request/:projectId",
+  "/:projectId",
   authenticate,
   validate(createJoinRequestSchema),
   createJoinRequest,
 );
 
+// Get all requests for a project
 router.get("/project/:projectId", authenticate, getProjectJoinRequests);
 
 export default router;
