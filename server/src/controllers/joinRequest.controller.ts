@@ -59,7 +59,29 @@ export const createJoinRequest = catchAsync(
     });
   },
 );
+
 //*getProjectJoinRequests
+export const getProjectJoinRequests = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { projectId } = req.params;
+    const projectData = await Project.findOne({ _id: projectId });
+    if (!projectData) {
+      throw new appError("Provided ProjectId doesnot exist", 404);
+    }
+    const owner = req.user._id;
+    if (owner.toString() !== projectData.owner.toString()) {
+      throw new appError("The project isn't owned by the logged-in user", 403);
+    }
+    const joinRequest = await JoinRequest.find({ project: projectId })
+      .populate("requester", "full_name profile_image skills bio github")
+      .sort({ createdAt: -1 });
+    sendResponse(res, {
+      message: "Project Join Requests fetched successfully",
+      statusCode: 200,
+      data: joinRequest,
+    });
+  },
+);
 //* getMyJoinRequests
 //* acceptJoinRequest
 //* rejectJoinRequest
