@@ -3,7 +3,6 @@ import { z } from "zod";
 export const createJoinRequestSchema = z.object({
   body: z
     .object({
-      project: z.string().regex(/^[0-9a-fA-f]{24}$/, "Invalid project ID"),
       message: z
         .string("message must be string")
         .trim()
@@ -12,7 +11,10 @@ export const createJoinRequestSchema = z.object({
     })
     .strict(),
 
-  params: z.object({}).default({}),
+  params: z.object({
+    projectId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid project ID"),
+  }),
+
   query: z.object({}).default({}),
 });
 
