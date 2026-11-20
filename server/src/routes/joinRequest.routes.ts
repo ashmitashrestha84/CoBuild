@@ -12,12 +12,12 @@ const router = express.Router();
 // Create join request
 router.post(
   "/:projectId",
-  authenticate,
+  authenticate(),
   validate(createJoinRequestSchema),
   createJoinRequest,
 );
 
 // Get all requests for a project
-router.get("/project/:projectId", authenticate, getProjectJoinRequests);
+router.get("/project/:projectId", authenticate(), getProjectJoinRequests);
 
 export default router;
