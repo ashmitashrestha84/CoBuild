@@ -1,5 +1,8 @@
 import express from "express";
-import { createJoinRequest } from "../controllers/joinRequest.controller";
+import {
+  createJoinRequest,
+  getProjectJoinRequests,
+} from "../controllers/joinRequest.controller";
 import { authenticate } from "../middleware/auth.middleware";
 import { validate } from "../middleware/validator.middleware";
 import { createJoinRequestSchema } from "../validators/joinRequest.validator";
@@ -11,3 +14,7 @@ router.post(
   validate(createJoinRequestSchema),
   createJoinRequest,
 );
+
+router.get("/project/:projectId", authenticate, getProjectJoinRequests);
+
+export default router;
