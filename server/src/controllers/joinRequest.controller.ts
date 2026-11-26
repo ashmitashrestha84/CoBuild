@@ -82,9 +82,23 @@ export const getProjectJoinRequests = catchAsync(
     });
   },
 );
-
 //* getMyJoinRequests
+export const getMyJoinRequests = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const requester = req.user._id;
+    const joinRequests = await JoinRequest.find({
+      requester,
+    })
+      .populate("project", "title category cover_image status owner")
+      .sort({ createdAt: -1 });
 
+    sendResponse(res, {
+      message: "Your join requests fetched successfully",
+      statusCode: 200,
+      data: joinRequests,
+    });
+  },
+);
 //* acceptJoinRequest
 //* rejectJoinRequest
 //* cancelJoinRequest
