@@ -47,6 +47,7 @@ export const createProject = catchAsync(
     const team = new Team({
       name: title,
       project: project._id,
+      leader: req.user._id,
       members: [req.user._id],
     });
 
