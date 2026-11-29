@@ -1,9 +1,11 @@
 import express from "express";
 import {
   acceptJoinRequest,
+  cancelJoinRequest,
   createJoinRequest,
   getMyJoinRequests,
   getProjectJoinRequests,
+  rejectJoinRequest,
 } from "../controllers/joinRequest.controller";
 import { authenticate } from "../middleware/auth.middleware";
 import { validate } from "../middleware/validator.middleware";
@@ -36,5 +38,9 @@ router.get("/my", authenticate(), getMyJoinRequests);
 router.patch("/:id/accept-request", authenticate(), acceptJoinRequest);
 
 //reject join request
-router.patch("/:id/reject-request", authenticate(), acceptJoinRequest);
+router.patch("/:id/reject-request", authenticate(), rejectJoinRequest);
+
+//cancel join request
+router.patch("/:id/cancel-request", authenticate(), cancelJoinRequest);
+
 export default router;
