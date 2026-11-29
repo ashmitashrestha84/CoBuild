@@ -6,7 +6,6 @@ import { ProjectStatus, RequestStatus } from "../types/enumtypes";
 import Team from "../model/teammodel";
 import JoinRequest from "../model/joinRequestmodel";
 import { sendResponse } from "../utils/sendResponse.utils";
-import app from "../app";
 
 //*createJoinRequest
 export const createJoinRequest = catchAsync(
@@ -146,6 +145,40 @@ export const acceptJoinRequest = catchAsync(
     });
   },
 );
+
 //* rejectJoinRequest
+export const rejectJoinRequest = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const joinRequest = await JoinRequest.findOne({ _id: id });
+    if (!joinRequest) {
+      throw new appError("Join Request not found", 404);
+    }
+
+    const projectData = await Project.findOne({
+      _id: joinRequest.project,
+    });
+    if (!projectData) {
+      throw new appError("Project not found", 404);
+    }
+    if (projectData.owner.toString() !== req.user._id.toString()) {
+      throw new appError("You are not authorized to reject this request", 403);
+    }
+
+    if (joinRequest.status !== RequestStatus.PENDING) {
+      throw new appError("This join request is no longer pending", 400);
+    }
+    joinRequest.status = RequestStatus.REJECTED;
+    joinRequest.respondedAt = new Date();
+    joinRequest.respondedBy = req.user._id;
+
+    await joinRequest.save();
+    sendResponse(res, {
+      message: "Join request rejected successfully",
+      statusCode: 200,
+      data: joinRequest,
+    });
+  },
+);
 //* cancelJoinRequest
 //* Test authorization and edge cases
