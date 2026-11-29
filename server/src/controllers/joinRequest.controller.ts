@@ -134,7 +134,7 @@ export const acceptJoinRequest = catchAsync(
     }
     teamData.members.push(joinRequest.requester);
     await teamData.save();
-    
+
     joinRequest.status = RequestStatus.ACCEPTED;
     joinRequest.respondedAt = new Date();
     joinRequest.respondedBy = req.user._id;
@@ -182,5 +182,41 @@ export const rejectJoinRequest = catchAsync(
     });
   },
 );
+
 //* cancelJoinRequest
+export const cancelJoinRequest = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const joinRequest = await JoinRequest.findOne({ _id: id });
+    if (!joinRequest) {
+      throw new appError("Join Request not found", 404);
+    }
+
+    const projectData = await Project.findOne({ _id: joinRequest.project });
+    if (!projectData) {
+      throw new appError("Project not found", 404);
+    }
+    if (joinRequest.requester.toString() !== req.user._id.toString()) {
+      throw new appError(
+        "You are not authorized to cancel this join request",
+        404,
+      );
+    }
+
+    if (joinRequest.status !== RequestStatus.PENDING) {
+      throw new appError("This join request is no longer pending", 400);
+    }
+
+    joinRequest.status = RequestStatus.CANCELLED;
+    await joinRequest.save();
+    joinRequest.respondedAt = new Date();
+    joinRequest.respondedBy = req.user._id;
+
+    sendResponse(res, {
+      statusCode: 200,
+      message: "Join request cancelled successfully",
+      data: joinRequest,
+    });
+  },
+);
 //* Test authorization and edge cases
