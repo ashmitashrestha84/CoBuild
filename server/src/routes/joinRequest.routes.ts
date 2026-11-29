@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  acceptJoinRequest,
   createJoinRequest,
   getMyJoinRequests,
   getProjectJoinRequests,
@@ -31,4 +32,6 @@ router.get(
 //Get my project request
 router.get("/my", authenticate(), getMyJoinRequests);
 
+//accept join request
+router.patch("/:id/accept-request", authenticate(), acceptJoinRequest);
 export default router;
