@@ -109,7 +109,7 @@ export const acceptJoinRequest = catchAsync(
     if (!joinRequest) {
       throw new appError("Join request not found", 404);
     }
-    const projectData = await Project.findOne({ project: joinRequest.project });
+    const projectData = await Project.findOne({ _id: joinRequest.project });
     if (!projectData) {
       throw new appError("Project not found", 404);
     }
@@ -119,7 +119,7 @@ export const acceptJoinRequest = catchAsync(
     if (joinRequest.status !== RequestStatus.PENDING) {
       throw new appError("This join request is no longer pending", 400);
     }
-    const teamData = await Team.findOne({ project: joinRequest.project });
+    const teamData = await Team.findOne({ _id: joinRequest.project });
     if (!teamData) {
       throw new appError("Team not found for this project", 404);
     }
@@ -134,10 +134,12 @@ export const acceptJoinRequest = catchAsync(
     }
     teamData.members.push(joinRequest.requester);
     await teamData.save();
+    
     joinRequest.status = RequestStatus.ACCEPTED;
     joinRequest.respondedAt = new Date();
     joinRequest.respondedBy = req.user._id;
     await joinRequest.save();
+
     sendResponse(res, {
       message: "Join request accepted successfully",
       statusCode: 200,
