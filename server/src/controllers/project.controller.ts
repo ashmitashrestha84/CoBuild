@@ -5,6 +5,7 @@ import { deleteFile, upload } from "../utils/cloudinary.utils";
 import { sendResponse } from "../utils/sendResponse.utils";
 import appError from "../utils/appError.utils";
 import { ProjectVisibility } from "../types/enumtypes";
+import Team from "../model/teammodel";
 
 const uploadFolder = "/cover-image";
 
@@ -43,6 +44,14 @@ export const createProject = catchAsync(
       };
     }
     await project.save();
+    const team = new Team({
+      name: title,
+      project: project._id,
+      leader: req.user._id,
+      members: [req.user._id],
+    });
+
+    await team.save();
     sendResponse(res, {
       message: "Project created successfully",
       statusCode: 201,
