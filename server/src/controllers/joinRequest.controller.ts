@@ -6,6 +6,7 @@ import { ProjectStatus, RequestStatus } from "../types/enumtypes";
 import Team from "../model/teammodel";
 import JoinRequest from "../model/joinRequestmodel";
 import { sendResponse } from "../utils/sendResponse.utils";
+import app from "../app";
 
 //*createJoinRequest
 export const createJoinRequest = catchAsync(
@@ -100,7 +101,51 @@ export const getMyJoinRequests = catchAsync(
     });
   },
 );
+
 //* acceptJoinRequest
+export const acceptJoinRequest = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const joinRequest = await JoinRequest.findOne({ _id: id });
+    if (!joinRequest) {
+      throw new appError("Join request not found", 404);
+    }
+    const projectData = await Project.findOne({ project: joinRequest.project });
+    if (!projectData) {
+      throw new appError("Project not found", 404);
+    }
+    if (projectData.owner.toString() !== req.user._id.toString()) {
+      throw new appError("You are not authorized to acccept this request", 404);
+    }
+    if (joinRequest.status !== RequestStatus.PENDING) {
+      throw new appError("This join request is no longer pending", 400);
+    }
+    const teamData = await Team.findOne({ project: joinRequest.project });
+    if (!teamData) {
+      throw new appError("Team not found for this project", 404);
+    }
+    const isMember = teamData.members.some(
+      (member) => member.toString() == joinRequest.requester.toString(),
+    );
+    if (isMember) {
+      throw new appError("Requester is already in team", 400);
+    }
+    if (teamData.members.length >= teamData.max_members) {
+      throw new appError("Team has reached its maximum member limit", 400);
+    }
+    teamData.members.push(joinRequest.requester);
+    await teamData.save();
+    joinRequest.status = RequestStatus.ACCEPTED;
+    joinRequest.respondedAt = new Date();
+    joinRequest.respondedBy = req.user._id;
+    await joinRequest.save();
+    sendResponse(res, {
+      message: "Join request accepted successfully",
+      statusCode: 200,
+      data: joinRequest,
+    });
+  },
+);
 //* rejectJoinRequest
 //* cancelJoinRequest
 //* Test authorization and edge cases
