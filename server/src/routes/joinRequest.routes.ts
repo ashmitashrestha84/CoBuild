@@ -34,4 +34,7 @@ router.get("/my", authenticate(), getMyJoinRequests);
 
 //accept join request
 router.patch("/:id/accept-request", authenticate(), acceptJoinRequest);
+
+//reject join request
+router.patch("/:id/reject-request", authenticate(), acceptJoinRequest);
 export default router;
