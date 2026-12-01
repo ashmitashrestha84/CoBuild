@@ -122,3 +122,32 @@ export const removeTeamMember = catchAsync(
 );
 
 //* Leave Team
+export const LeaveTeam = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const teamData = await Team.findOne({ _id: id });
+    if (!teamData) {
+      throw new appError("Team doesnot exist", 404);
+    }
+    if (teamData.leader.toString() === req.user._id.toString()) {
+      throw new appError("Leader cannot leave the team", 400);
+    }
+    const isMember = teamData.members.some(
+      (member) => member.toString() === req.user._id.toString(),
+    );
+    if (!isMember) {
+      throw new appError("You are not a member of this team", 404);
+    }
+    teamData.members = teamData.members.filter(
+      (member) => member.toString() !== req.user._id.toString(),
+    );
+
+    await teamData.save();
+
+    sendResponse(res, {
+      message: "You have successfully left the team",
+      statusCode: 200,
+      data: teamData,
+    });
+  },
+);
