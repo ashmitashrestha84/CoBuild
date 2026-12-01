@@ -10,6 +10,5 @@ router.use("/auth", authRoutes);
 router.use("/user", userRoutes);
 router.use("/project", projectRoutes);
 router.use("/join-request", joinRequestRoutes);
-router.use("/join-requests", joinRequestRoutes);
 router.use("/team", teamRoutes);
 export default router;

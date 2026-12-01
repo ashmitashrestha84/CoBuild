@@ -19,7 +19,7 @@ const router = express.Router();
 // Create join request
 router.post(
   "/:projectId",
-  authenticate,
+  authenticate(),
   validate(createJoinRequestSchema),
   createJoinRequest,
 );
