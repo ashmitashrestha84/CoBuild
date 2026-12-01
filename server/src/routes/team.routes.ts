@@ -4,6 +4,7 @@ import { getTeambyProject } from "../controllers/team.controller";
 
 const router = express.Router();
 
-router.get("/project/projectId", authenticate(), getTeambyProject);
+//get team by project
+router.get("/project/:projectId", authenticate(), getTeambyProject);
 
 export default router;
