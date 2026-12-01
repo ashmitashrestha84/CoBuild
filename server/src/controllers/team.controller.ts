@@ -81,4 +81,44 @@ export const updateTeam = catchAsync(
 );
 
 //* Remove Team Member
+//* removeTeamMember
+export const removeTeamMember = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { memberId } = req.body;
+
+    const teamData = await Team.findOne({ _id: id });
+    if (!teamData) {
+      throw new appError("Team does not exist", 404);
+    }
+
+    if (teamData.leader.toString() !== req.user._id.toString()) {
+      throw new appError("You are not authorized to remove team members", 403);
+    }
+    if (teamData.leader.toString() === memberId) {
+      throw new appError("Team leader cannot be removed", 400);
+    }
+
+    const isMember = teamData.members.some(
+      (member) => member.toString() === memberId,
+    );
+
+    if (!isMember) {
+      throw new appError("This user is not a member of the team", 404);
+    }
+
+    teamData.members = teamData.members.filter(
+      (member) => member.toString() !== memberId,
+    );
+
+    await teamData.save();
+
+    sendResponse(res, {
+      message: "Team member removed successfully",
+      statusCode: 200,
+      data: teamData,
+    });
+  },
+);
+
 //* Leave Team
