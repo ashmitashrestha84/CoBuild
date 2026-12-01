@@ -22,7 +22,26 @@ export const getTeambyProject = catchAsync(
     });
   },
 );
+
 //* Get My Teams
+export const getMyTeams = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const members = req.user._id;
+    const teamData = await Team.find({ members })
+      .populate(
+        "project",
+        "title description category status cover_image visibility",
+      )
+      .populate("leader", "full_name profile_image skills bio")
+      .populate("members", "full_name profile_image skills bio")
+      .sort({ updatedAt: -1 });
+    sendResponse(res, {
+      message: "Your teams fetched successfully",
+      statusCode: 200,
+      data: teamData,
+    });
+  },
+);
 //* Update Team
 //* Remove Team Member
 //* Leave Team
