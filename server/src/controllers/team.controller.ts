@@ -79,5 +79,6 @@ export const updateTeam = catchAsync(
     });
   },
 );
+
 //* Remove Team Member
 //* Leave Team
