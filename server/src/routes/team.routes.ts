@@ -1,7 +1,16 @@
 import express from "express";
 import { authenticate } from "../middleware/auth.middleware";
-import { getMyTeams, getTeambyProject, updateTeam } from "../controllers/team.controller";
-import { getTeamByProjectSchema, updateTeamSchema } from "../validators/team.validator";
+import {
+  getMyTeams,
+  getTeambyProject,
+  removeTeamMember,
+  updateTeam,
+} from "../controllers/team.controller";
+import {
+  getTeamByProjectSchema,
+  removeTeamMemberSchema,
+  updateTeamSchema,
+} from "../validators/team.validator";
 import { validate } from "../middleware/validator.middleware";
 
 const router = express.Router();
@@ -24,5 +33,11 @@ router.patch(
   validate(updateTeamSchema),
   updateTeam,
 );
-
+//* removeTeamMember
+router.patch(
+  "/:id/remove-member",
+  authenticate(),
+  validate(removeTeamMemberSchema),
+  removeTeamMember,
+);
 export default router;
