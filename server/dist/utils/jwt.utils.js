@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.verifyJwtToken = exports.generateJwtToken = void 0;
+exports.generateEmailVerificationToken = exports.verifyJwtToken = exports.generateJwtToken = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const env_config_1 = __importDefault(require("../config/env.config"));
 //generate token
@@ -30,3 +30,13 @@ const verifyJwtToken = (token) => {
     }
 };
 exports.verifyJwtToken = verifyJwtToken;
+// Generate email verification token
+const generateEmailVerificationToken = (email) => {
+    return jsonwebtoken_1.default.sign({
+        email,
+        purpose: "email-verification",
+    }, env_config_1.default.JWT_SECRET, {
+        expiresIn: "15m",
+    });
+};
+exports.generateEmailVerificationToken = generateEmailVerificationToken;
