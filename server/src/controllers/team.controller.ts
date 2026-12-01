@@ -42,6 +42,42 @@ export const getMyTeams = catchAsync(
     });
   },
 );
+
 //* Update Team
+export const updateTeam = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { name, max_members } = req.body;
+    const teamData = await Team.findOne({ _id: id });
+    if (!teamData) {
+      throw new appError("Team doesnot exist", 404);
+    }
+    if (teamData.leader.toString() !== req.user._id.toString()) {
+      throw new appError("You are not authorized to update the team", 400);
+    }
+    if (name === undefined && max_members === undefined) {
+      throw new appError("Please provide at least one field to update", 400);
+    }
+    if (max_members !== undefined && max_members < teamData.members.length) {
+      throw new appError(
+        `Maximum members cannot be less than current team size (${teamData.members.length})`,
+        400,
+      );
+    }
+    if (name !== undefined) {
+      teamData.name = name;
+    }
+
+    if (max_members !== undefined) {
+      teamData.max_members = max_members;
+    }
+    await teamData.save();
+    sendResponse(res, {
+      message: "Team updated successfully",
+      statusCode: 200,
+      data: teamData,
+    });
+  },
+);
 //* Remove Team Member
 //* Leave Team
