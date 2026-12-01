@@ -3,11 +3,13 @@ import { authenticate } from "../middleware/auth.middleware";
 import {
   getMyTeams,
   getTeambyProject,
+  LeaveTeam,
   removeTeamMember,
   updateTeam,
 } from "../controllers/team.controller";
 import {
   getTeamByProjectSchema,
+  leaveTeamSchema,
   removeTeamMemberSchema,
   updateTeamSchema,
 } from "../validators/team.validator";
@@ -39,5 +41,13 @@ router.patch(
   authenticate(),
   validate(removeTeamMemberSchema),
   removeTeamMember,
+);
+
+//* Leave Team
+router.patch(
+  "/:id/leave-team",
+  authenticate(),
+  validate(leaveTeamSchema),
+  LeaveTeam,
 );
 export default router;
