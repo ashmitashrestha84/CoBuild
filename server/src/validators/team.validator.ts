@@ -51,3 +51,12 @@ export const removeTeamMemberSchema = z.object({
       .regex(/^[0-9a-fA-F]{24}$/, "Invalid Member ID"),
   }),
 });
+
+//* Leave Team
+export const leaveTeamSchema = z.object({
+  params: z.object({
+    id: z
+      .string("Team ID must be a string")
+      .regex(/^[0-9a-fA-F]{24}$/, "Invalid Team ID"),
+  }),
+});
